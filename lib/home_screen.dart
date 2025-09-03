@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -10,300 +9,187 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        // Modified AppBar for Patient Home Header
-        title: FutureBuilder<DocumentSnapshot>(
-          future: FirebaseFirestore.instance
-              .collection('users')
-              .doc(FirebaseAuth.instance.currentUser!.uid)
-              .get(),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Row(
-                children: [
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor: Colors.grey,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                  SizedBox(width: 8),
-                  Text('Loading...'),
-                ],
-              );
-            }
-            if (snapshot.hasError) {
-              return const Row(
-                children: [
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor: Colors.red,
-                    child: Icon(Icons.error, color: Colors.white),
-                  ),
-                  SizedBox(width: 8),
-                  Text('Error loading user data'),
-                ],
-              );
-            }
-            if (snapshot.hasData && snapshot.data!.exists) {
-              final userData = snapshot.data!.data() as Map<String, dynamic>?;
-              final userName =
-                  userData?['name'] ??
-                  'Patient'; // Default to 'Patient' if name is missing
-              return Row(
-                children: [
-                  // Placeholder for profile picture
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor: Colors.grey[300],
-                    child: const Icon(
-                      Icons.person,
-                      size: 20,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text('Hi, $userName'), // Display fetched name
-                ],
-              );
-            }
-            return const Text('Ocu-Care'); // Fallback if user data not found
-          },
+        backgroundColor: const Color(0xFF007BFF), // Blue background from mockup
+        title: const Row(
+          children: [
+            Icon(
+              Icons.remove_red_eye_outlined,
+              color: Colors.white,
+            ), // Eye icon
+            SizedBox(width: 8),
+            Text(
+              'EyeCare+',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
         ),
         actions: [
+          const Text(
+            '#007BFF',
+            style: TextStyle(color: Colors.white, fontSize: 16),
+          ),
+          const SizedBox(width: 8),
           IconButton(
-            // Placeholder for the sun/brightness icon from the image
-            icon: const Icon(Icons.wb_sunny_outlined),
+            icon: const Icon(Icons.person, color: Colors.white), // Person icon
             onPressed: () {
-              // TODO: Implement brightness adjustment or theme change
+              // TODO: Implement profile navigation
             },
           ),
           IconButton(
-            // Notifications Icon in AppBar for Patient
-            icon: const Icon(
-              Icons.notifications_none,
-            ), // Placeholder notification icon
-            onPressed: () {
-              // TODO: Implement notification handling
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout), // Logout icon
+            icon: const Icon(Icons.logout, color: Colors.white), // Logout icon
             onPressed: () async {
-              // Keep logout functionality
               await FirebaseAuth.instance.signOut();
+              // ignore: use_build_context_synchronously
               context.go('/login');
             },
           ),
         ],
       ),
       body: SingleChildScrollView(
-        // Use SingleChildScrollView to prevent overflow
         child: Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.start, // Align content to the start
           children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.all(16.0), // Apply padding here
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Quick Health Summary (Placeholder)
-                  const Text(
-                    'Last Checkup: [Date]', // Placeholder Quick Stat
-                    style: TextStyle(fontSize: 14, color: Colors.grey),
-                  ),
-                  // Add more quick health stats here
-                ],
-              ),
+            Container(
+              height:
+                  150, // Adjust height as needed for the blue background area
+              width: double.infinity,
+              color: const Color(0xFF007BFF), // Blue background from mockup
+              child:
+                  const SizedBox.shrink(), // Empty container for the background
             ),
-            // Reminders Section
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Reminders',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                // Placeholder for reminder count and arrows
-                Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: () {
-                        /* TODO */
-                      },
+            Transform.translate(
+              offset: const Offset(0, -75), // Adjust offset to move cards up
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: GridView.count(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 16.0,
+                  mainAxisSpacing: 16.0,
+                  children: <Widget>[
+                    _buildFeatureCard(
+                      context,
+                      'Eye Exercises',
+                      Icons.remove_red_eye_outlined,
+                      () => context.go('/exercises'),
                     ),
-                    const Text('0/0'), // Placeholder reminder count
-                    IconButton(
-                      icon: const Icon(Icons.arrow_forward),
-                      onPressed: () {
-                        /* TODO */
-                      },
+                    _buildFeatureCard(
+                      context,
+                      'Reminders',
+                      Icons.notifications_none,
+                      () => context.go(
+                        '/reminders',
+                      ), // Assuming a reminders route
+                    ),
+                    _buildFeatureCard(
+                      context,
+                      'AI Diagnosis',
+                      Icons.psychology_outlined,
+                      () => context.go(
+                        '/ai_diagnosis',
+                      ), // Assuming an AI diagnosis route
+                    ),
+                    _buildFeatureCard(
+                      context,
+                      'Shop',
+                      Icons.shopping_bag_outlined,
+                      () => context.go('/shop'), // Assuming a shop route
+                    ),
+                    _buildFeatureCard(
+                      context,
+                      'Find Clinics',
+                      Icons.location_on_outlined,
+                      () => context.go('/clinics'), // Assuming a clinics route
                     ),
                   ],
                 ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Card(
-              // Placeholder Card for adding reminders
-              child: InkWell(
-                onTap: () {
-                  // TODO: Navigate to add reminder screen
-                },
-                child: const Padding(
-                  padding: EdgeInsets.all(16.0),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.add),
-                      SizedBox(width: 8),
-                      Text('Add Reminder'),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 24), // Spacing between sections
-            // Tools Section
-            const Text(
-              'Tools',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            GridView.count(
-              // Using GridView for the tools section
-              shrinkWrap: true, // Required in a SingleChildScrollView
-              physics:
-                  const NeverScrollableScrollPhysics(), // Disable GridView's own scrolling
-              crossAxisCount: 2, // Two items per row
-              crossAxisSpacing: 16.0, // Spacing between columns
-              mainAxisSpacing: 16.0, // Spacing between rows
-              children: <Widget>[
-                Card(
-                  // Placeholder Card for Self Examine
-                  child: InkWell(
-                    onTap: () {
-                      // TODO: Navigate to self examine screen
-                    },
-                    child: const Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.visibility_outlined,
-                          size: 40,
-                        ), // Placeholder icon
-                        SizedBox(height: 8),
-                        Text('Self Examine'),
-                      ],
-                    ),
-                  ),
-                ),
-                Card(
-                  // Placeholder Card for Clinics
-                  child: InkWell(
-                    onTap: () {
-                      // TODO: Navigate to clinics screen
-                    },
-                    child: const Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.local_hospital_outlined,
-                          size: 40,
-                        ), // Placeholder icon
-                        SizedBox(height: 8),
-                        Text('Clinics'),
-                      ],
-                    ),
-                  ),
-                ),
-                Card(
-                  // Placeholder Card for Eye Exercises
-                  child: InkWell(
-                    onTap: () {
-                      context.go('/exercises'); // Example navigation
-                    },
-                    child: const Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.fitness_center_outlined,
-                          size: 40,
-                        ), // Placeholder icon
-                        SizedBox(height: 8),
-                        Text('Eye Exercises'),
-                      ],
-                    ),
-                  ),
-                ),
-                Card(
-                  // Placeholder Card for My Record
-                  child: InkWell(
-                    onTap: () {
-                      // TODO: Navigate to my record screen
-                    },
-                    child: const Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.assignment_outlined,
-                          size: 40,
-                        ), // Placeholder icon
-                        SizedBox(height: 8),
-                        Text('My Record'),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            // Placeholder for the bottom content (glasses images)
-            const SizedBox(height: 24), // Spacing after Tools section
-            Container(
-              height: 150, // Placeholder height
-              color: Colors.grey[300], // Placeholder color
-              child: Center(
-                child: Text('Placeholder for bottom content (glasses images)'),
               ),
             ),
           ],
         ),
       ),
-
       bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed, // Ensures all items are visible
+        selectedItemColor: const Color(0xFF007BFF), // Blue for selected item
+        unselectedItemColor: Colors.grey, // Grey for unselected items
+        currentIndex: 0, // Home is selected
         items: const <BottomNavigationBarItem>[
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
           BottomNavigationBarItem(
-            icon: Icon(Icons.book), // Placeholder icon for the book
-            label: 'Learn', // Placeholder label
+            icon: Icon(Icons.home_outlined),
+            label: 'Home',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.store), // Placeholder icon for the store
-            label: 'Shop', // Placeholder label
+            icon: Icon(Icons.fitness_center_outlined),
+            label: 'Exercises',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.person), // Placeholder icon for the person
-            label: 'Profile', // Placeholder label
+            icon: Icon(Icons.notifications_none),
+            label: 'Reminders',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.shopping_bag_outlined),
+            label: 'Shop',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.location_on_outlined),
+            label: 'Clinics',
           ),
         ],
-        currentIndex: 0, // Highlight the Home item
-        unselectedItemColor: Colors.grey, // Color for unselected items
-        selectedItemColor: Colors.blue, // Color for selected item
         onTap: (index) {
-          // Corrected closing parenthesis for onTap
-          // TODO: Implement navigation for bottom navigation bar items
           switch (index) {
             case 0:
+              context.go('/'); // Home
+              break;
+            case 1:
+              context.go('/exercises'); // Exercises
+              break;
             case 2:
-              // Navigate to Shop screen (placeholder)
-              // context.go('/shop');
+              context.go('/reminders'); // Reminders
               break;
             case 3:
-              // Navigate to Profile screen (placeholder)
-              // context.go('/profile');
+              context.go('/shop'); // Shop
+              break;
+            case 4:
+              context.go('/clinics'); // Clinics
               break;
           }
         },
+      ),
+    );
+  }
+
+  Widget _buildFeatureCard(
+    BuildContext context,
+    String title,
+    IconData icon,
+    VoidCallback onTap,
+  ) {
+    return Card(
+      elevation: 4, // Add shadow to cards
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15),
+      ), // Rounded corners
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(15),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 50,
+              color: const Color(0xFF007BFF), // Blue icon color
+            ),
+            const SizedBox(height: 10),
+            Text(
+              title,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
       ),
     );
   }

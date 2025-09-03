@@ -9,7 +9,9 @@ import 'package:ocu_care/home_screen.dart';
 import 'package:ocu_care/login_screen.dart';
 import 'package:ocu_care/exercise_screen.dart';
 import 'package:ocu_care/reminder_settings_screen.dart';
-import 'package:ocu_care/awareness_screen.dart';
+import 'package:ocu_care/ai_diagnosis_screen.dart';
+import 'package:ocu_care/clinic_finder_screen.dart';
+import 'package:ocu_care/shop_screen.dart';
 import 'package:ocu_care/chat_screen.dart';
 
 void main() async {
@@ -95,9 +97,21 @@ final GoRouter _router = GoRouter(
           },
         ),
         GoRoute(
-          path: 'awareness',
+          path: 'ai_diagnosis',
           builder: (BuildContext context, GoRouterState state) {
-            return AwarenessScreen();
+            return AIDiagnosisScreen();
+          },
+        ),
+        GoRoute(
+          path: 'shop',
+          builder: (BuildContext context, GoRouterState state) {
+            return ShopScreen();
+          },
+        ),
+        GoRoute(
+          path: 'clinics',
+          builder: (BuildContext context, GoRouterState state) {
+            return ClinicFinderScreen();
           },
         ),
       ],

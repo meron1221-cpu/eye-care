@@ -7,13 +7,15 @@ class RegistrationScreen extends StatefulWidget {
   const RegistrationScreen({super.key});
 
   @override
+  // ignore: library_private_types_in_public_api
   _RegistrationScreenState createState() => _RegistrationScreenState();
 }
 
 class _RegistrationScreenState extends State<RegistrationScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _nameController = TextEditingController(); // Added name field
+  final TextEditingController _nameController =
+      TextEditingController(); // Added name field
 
   String _selectedRole = 'Patient'; // Default role
 
@@ -26,28 +28,37 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   }
 
   Future<void> _registerUser(
-      BuildContext context, String name, String email, String password, String role) async {
+    BuildContext context,
+    String name,
+    String email,
+    String password,
+    String role,
+  ) async {
     try {
       UserCredential userCredential = await FirebaseAuth.instance
           .createUserWithEmailAndPassword(email: email, password: password);
 
       // Store user details in Firestore
-      await FirebaseFirestore.instance.collection('users').doc(userCredential.user!.uid).set({
-        'name': name,
-        'email': email,
-        'role': role,
-        'createdAt': FieldValue.serverTimestamp(),
-      });
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(userCredential.user!.uid)
+          .set({
+            'name': name,
+            'email': email,
+            'role': role,
+            'createdAt': FieldValue.serverTimestamp(),
+          });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Registration successful!')),
-      );
- context.go('/login');
+      ScaffoldMessenger.of(
+        // ignore: use_build_context_synchronously
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Registration successful!')));
+      context.go('/login');
     } on FirebaseAuthException catch (e) {
       String message = 'Registration failed: ${e.message}';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -82,10 +93,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 value: _selectedRole,
                 decoration: const InputDecoration(labelText: 'Role'),
                 items: <String>['Patient', 'Doctor'].map((String value) {
-                  return DropdownMenuItem<String>(value: value, child: Text(value));
+                  return DropdownMenuItem<String>(
+                    value: value,
+                    child: Text(value),
+                  );
                 }).toList(),
                 onChanged: (String? newValue) {
-                  if (newValue != null) setState(() => _selectedRole = newValue);
+                  if (newValue != null)
+                    setState(() => _selectedRole = newValue);
                 },
               ),
               const SizedBox(height: 24.0),
@@ -95,14 +110,20 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                       _emailController.text.trim().isEmpty ||
                       _passwordController.text.trim().isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Please fill in all fields.')),
+                      const SnackBar(
+                        content: Text('Please fill in all fields.'),
+                      ),
                     );
                     return;
                   }
 
                   if (_passwordController.text.trim().length < 6) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Password must be at least 6 characters long.')),
+                      const SnackBar(
+                        content: Text(
+                          'Password must be at least 6 characters long.',
+                        ),
+                      ),
                     );
                     return;
                   }
